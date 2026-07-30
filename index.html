@@ -58,7 +58,62 @@ const bucket = document.querySelector('#bucket');
 const spoon = document.querySelector('#spoon');
 const spatula = document.querySelector('#spatula');
 const confetti = document.querySelector('#confetti');
-function prepareConfetti() {}
+function prepareConfetti() {
+  if (!document.querySelector('#confettiStyle')) {
+    const style = document.createElement('style');
+    style.id = 'confettiStyle';
+    style.textContent = `
+      #confetti{display:block;visibility:hidden;overflow:hidden;mix-blend-mode:normal}
+      #confetti.show{visibility:visible}
+      #confetti .confetti-piece{
+        position:absolute;
+        left:50%;
+        top:77%;
+        width:var(--w);
+        height:var(--h);
+        border-radius:var(--r);
+        background:var(--c);
+        box-shadow:0 0 5px color-mix(in srgb,var(--c) 75%,white);
+        opacity:0;
+        transform:translate(-50%,-50%) rotate(0deg);
+      }
+      #confetti.show .confetti-piece{
+        animation:confettiBurst var(--dur) cubic-bezier(.18,.72,.25,1) var(--delay) both;
+      }
+      @keyframes confettiBurst{
+        0%{opacity:0;transform:translate(-50%,-50%) scale(.25) rotate(0deg)}
+        9%{opacity:1}
+        58%{opacity:1;transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(1) rotate(var(--rot))}
+        100%{opacity:0;transform:translate(calc(-50% + var(--dx2)),calc(-50% + var(--fall))) scale(.82) rotate(var(--rot2))}
+      }
+    `;
+    document.head.append(style);
+  }
+  const colors = ['#ff375f','#ffcc00','#34c759','#32ade6','#af52de','#ff9500','#fff36c','#ff76c8'];
+  const pieces = Array.from({ length: 86 }, (_, index) => {
+    const piece = document.createElement('i');
+    piece.className = 'confetti-piece';
+    const angle = (-164 + (index / 85) * 148) * Math.PI / 180;
+    const distance = 145 + Math.random() * 290;
+    const dx = Math.cos(angle) * distance;
+    const dy = Math.sin(angle) * distance;
+    piece.style.setProperty('--c', colors[index % colors.length]);
+    piece.style.setProperty('--w', `${5 + Math.random() * 7}px`);
+    piece.style.setProperty('--h', `${8 + Math.random() * 12}px`);
+    piece.style.setProperty('--r', index % 4 === 0 ? '50%' : '2px');
+    piece.style.setProperty('--dx', `${dx.toFixed(1)}px`);
+    piece.style.setProperty('--dy', `${dy.toFixed(1)}px`);
+    piece.style.setProperty('--dx2', `${(dx * 1.14).toFixed(1)}px`);
+    piece.style.setProperty('--fall', `${(dy + 125 + Math.random() * 90).toFixed(1)}px`);
+    const rotation = Math.round((Math.random() * 2 - 1) * 600);
+    piece.style.setProperty('--rot', `${rotation}deg`);
+    piece.style.setProperty('--rot2', `${Math.round(rotation * 1.7)}deg`);
+    piece.style.setProperty('--delay', `${(Math.random() * 120).toFixed(0)}ms`);
+    piece.style.setProperty('--dur', `${(850 + Math.random() * 320).toFixed(0)}ms`);
+    return piece;
+  });
+  confetti.replaceChildren(...pieces);
+}
 
 const sparkles = document.querySelector('#sparkles');
 const timerFill = document.querySelector('.timer i');
@@ -356,8 +411,8 @@ function showGameOver() {
   gameEnded = true;
   busy = true;
   clearInterval(timerInterval);
-  confetti.pause();
   confetti.classList.remove('show');
+  confetti.replaceChildren();
   const end = document.querySelector('#end');
   const card = end.querySelector('.card');
   card.classList.add('gameover-card');
